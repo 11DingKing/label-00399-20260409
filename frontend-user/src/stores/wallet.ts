@@ -8,6 +8,7 @@ export const useWalletStore = defineStore('wallet', () => {
   const chainId = ref<number | null>(null)
   const isConnecting = ref(false)
   const error = ref<string | null>(null)
+  const ethPrice = ref<number | null>(null)
 
   const isConnected = computed(() => !!address.value)
   const shortAddress = computed(() => {
@@ -112,6 +113,7 @@ export const useWalletStore = defineStore('wallet', () => {
     chainId,
     isConnecting,
     error,
+    ethPrice,
     isConnected,
     shortAddress,
     networkName,

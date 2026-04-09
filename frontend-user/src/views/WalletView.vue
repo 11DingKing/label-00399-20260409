@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWalletStore } from '@/stores/wallet'
 import { useClipboard } from '@vueuse/core'
@@ -11,6 +11,22 @@ const toast = useToast()
 const { copy } = useClipboard()
 const isVisible = ref(false)
 const isRefreshing = ref(false)
+
+const ethPrice = computed(() => {
+  const price = wallet.ethPrice
+  return (price !== null && price !== undefined && price > 0) ? price : 2500
+})
+
+const formattedBalance = computed(() => {
+  const balanceNum = parseFloat(wallet.balance)
+  return Number.isFinite(balanceNum) ? balanceNum.toFixed(4) : '0.0000'
+})
+
+const usdBalance = computed(() => {
+  const balanceNum = parseFloat(wallet.balance)
+  const validBalance = Number.isFinite(balanceNum) ? balanceNum : 0
+  return (validBalance * ethPrice.value).toFixed(2)
+})
 
 onMounted(() => {
   setTimeout(() => {
@@ -114,12 +130,12 @@ function handleReceive() {
         </div>
         <div class="flex items-baseline gap-2 md:gap-3">
           <span class="text-3xl md:text-4xl font-bold text-gradient">
-            {{ parseFloat(wallet.balance).toFixed(4) }}
+            {{ formattedBalance }}
           </span>
           <span class="text-lg md:text-xl text-dark-500 font-medium">ETH</span>
         </div>
         <div class="mt-1 md:mt-2 text-xs md:text-sm text-dark-500">
-          ≈ ${{ (parseFloat(wallet.balance) * 2500).toFixed(2) }} USD
+          ≈ ${{ usdBalance }} USD
         </div>
       </div>
 
